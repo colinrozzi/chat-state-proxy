@@ -21,15 +21,30 @@ struct Component;
 enum ChatProxyRequest {
     StartChat,
     GetChatStateActorId,
-    AddMessage { message: Message },
+    AddMessage {
+        message: Message,
+    },
+
+    #[serde(rename = "get_metadata")]
+    GetMetadata,
 }
 
 #[derive(Serialize, Deserialize, Debug)]
 #[serde(tag = "type")]
 enum ChatProxyResponse {
-    ChatStateActorId { actor_id: String },
+    ChatStateActorId {
+        actor_id: String,
+    },
     Success,
-    Error { message: String },
+    Error {
+        message: String,
+    },
+
+    #[serde(rename = "metadata")]
+    Metadata {
+        conversation_id: String,
+        store_id: String,
+    },
 }
 
 // State management
@@ -65,6 +80,11 @@ impl Guest for Component {
         log("Chat proxy actor initializing...");
 
         let (actor_id,) = params;
+        log(&format!("Actor ID: {}", actor_id));
+        log(&format!(
+            "Initial state string: {:?}",
+            String::from_utf8_lossy(&state.clone().unwrap_or_default())
+        ));
 
         // Parse the initial state (chat config)
         let config = match state {
@@ -333,6 +353,70 @@ impl MessageServerClient for Component {
                     }
                 }
             }
+            ChatProxyRequest::GetMetadata => {
+                match proxy_state.get_chat_state_actor_id() {
+                    Ok(chat_actor_id) => {
+                        log(&format!(
+                            "Requesting metadata from chat state actor: {}",
+                            chat_actor_id
+                        ));
+
+                        let metadata_request = protocol::ChatStateRequest::GetMetadata;
+                        let metadata_request_bytes = to_vec(&metadata_request)
+                            .map_err(|e| format!("Failed to serialize metadata request: {}", e))?;
+
+                        match bindings::theater::simple::message_server_host::request(
+                            chat_actor_id,
+                            &metadata_request_bytes,
+                        ) {
+                            Ok(response_bytes) => {
+                                log("Metadata request successful");
+
+                                // Deserialize the response
+                                match from_slice::<protocol::ChatStateResponse>(&response_bytes) {
+                                    Ok(protocol::ChatStateResponse::Metadata {
+                                        conversation_id,
+                                        store_id,
+                                    }) => {
+                                        log(&format!(
+                                            "Returning metadata: conversation_id={}, store_id={}",
+                                            conversation_id, store_id
+                                        ));
+                                        ChatProxyResponse::Metadata {
+                                            conversation_id,
+                                            store_id,
+                                        }
+                                    }
+                                    Ok(_) => {
+                                        let error_msg = "Unexpected response type for metadata";
+                                        log(error_msg);
+                                        ChatProxyResponse::Error {
+                                            message: error_msg.to_string(),
+                                        }
+                                    }
+                                    Err(e) => {
+                                        let error_msg = format!(
+                                            "Failed to deserialize metadata response: {}",
+                                            e
+                                        );
+                                        log(&error_msg);
+                                        ChatProxyResponse::Error { message: error_msg }
+                                    }
+                                }
+                            }
+                            Err(e) => {
+                                let error_msg = format!("Failed to request metadata: {:?}", e);
+                                log(&error_msg);
+                                ChatProxyResponse::Error { message: error_msg }
+                            }
+                        }
+                    }
+                    Err(e) => {
+                        log(&format!("Error getting metadata: {}", e));
+                        ChatProxyResponse::Error { message: e }
+                    }
+                }
+            }
         };
 
         // Serialize the response
@@ -388,13 +472,7 @@ fn spawn_chat_state_actor(chat_config: &Value) -> Result<String, String> {
 
     let manifest_path = "/Users/colinrozzi/work/actor-registry/chat-state/manifest.toml";
 
-    // Create initial state for chat-state actor
-    // The chat-state actor expects the config in a specific format
-    let initial_state = serde_json::json!({
-        "config": chat_config
-    });
-
-    let initial_state_bytes = to_vec(&initial_state)
+    let initial_state_bytes = to_vec(&chat_config)
         .map_err(|e| format!("Failed to serialize chat-state config: {}", e))?;
 
     // Spawn the actor
