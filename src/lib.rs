@@ -8,7 +8,7 @@ use bindings::exports::theater::simple::supervisor_handlers::Guest as Supervisor
 use bindings::theater::simple::message_server_host::send;
 use bindings::theater::simple::runtime::log;
 use bindings::theater::simple::supervisor::spawn;
-use bindings::theater::simple::types::{ChannelAccept, WitActorError, WitErrorType};
+use bindings::theater::simple::types::{ChainEvent, ChannelAccept, WitActorError, WitErrorType};
 use genai_types::Message;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, from_slice, to_vec};
@@ -129,25 +129,6 @@ impl Guest for Component {
         log("Chat proxy actor initialized successfully");
         Ok((Some(state_bytes),))
     }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, Hash)]
-pub struct ChainEvent {
-    /// Cryptographic hash of this event's content, used as its identifier.
-    /// This is calculated based on all other fields except the hash itself.
-    pub hash: Vec<u8>,
-    /// Hash of the parent event, or None if this is the first event in the chain.
-    /// This creates the cryptographic linking between events.
-    pub parent_hash: Option<Vec<u8>>,
-    /// Type identifier for the event, used to categorize and filter events.
-    /// Common types include "state_change", "message", "http_request", etc.
-    pub event_type: String,
-    /// The actual payload of the event, typically serialized structured data.
-    pub data: Vec<u8>,
-    /// Unix timestamp (in seconds) when the event was created.
-    pub timestamp: u64,
-    /// Optional human-readable description of the event for logging and debugging.
-    pub description: Option<String>,
 }
 
 impl SupervisorHandlers for Component {
