@@ -12,21 +12,9 @@ checksum = "1b8e56985ec62d17e9c1001dc89c88ecd7dc08e47eba5ec7c29c7b5eeecde967"
 name = "chat-state-proxy"
 version = "0.1.0"
 dependencies = [
- "genai-types",
  "serde",
  "serde_json",
  "wit-bindgen-rt",
-]
-
-[[package]]
-name = "genai-types"
-version = "0.4.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7a48883fdb7378af22338aa0104191022472e7d05f9d10d7278d76ffe44f3bcb"
-dependencies = [
- "mcp-protocol",
- "serde",
- "serde_json",
 ]
 
 [[package]]
@@ -34,16 +22,6 @@ name = "itoa"
 version = "1.0.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4a5f13b858c8d314ee3e8f639011f7ccefe71f97f96e50151fb991f267928e2c"
-
-[[package]]
-name = "mcp-protocol"
-version = "0.2.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "99e54fa9c5dba69f8f4aad3c1191ddff3711336e513fa2b01e93bd9cb317f7ad"
-dependencies = [
- "serde",
- "serde_json",
-]
 
 [[package]]
 name = "memchr"
