@@ -1,4 +1,4 @@
-use genai_types::Message;
+use crate::bindings::colinrozzi::genai_types::types::Message;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::HashMap;

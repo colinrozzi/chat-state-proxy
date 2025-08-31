@@ -1,6 +1,8 @@
 package colinrozzi:chat-state-proxy;
 
 world default {
+  import colinrozzi:genai-types/types;
+
   import theater:simple/runtime;
   import theater:simple/message-server-host;
   import theater:simple/supervisor;

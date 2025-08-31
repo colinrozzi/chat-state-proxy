@@ -9,7 +9,8 @@ use bindings::theater::simple::message_server_host::send;
 use bindings::theater::simple::runtime::log;
 use bindings::theater::simple::supervisor::spawn;
 use bindings::theater::simple::types::{ChainEvent, ChannelAccept, WitActorError, WitErrorType};
-use genai_types::Message;
+//use genai_types::Message;
+use bindings::colinrozzi::genai_types::types::Message;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, from_slice, to_vec};
 
@@ -212,6 +213,11 @@ impl MessageServerClient for Component {
         params: (String, Vec<u8>),
     ) -> Result<(Option<Vec<u8>>, (Option<Vec<u8>>,)), String> {
         log("Chat proxy handling request message");
+        log(&format!(
+            "Request params: request_id={}, data={:?}",
+            params.0,
+            String::from_utf8_lossy(&params.1)
+        ));
 
         let (_request_id, data) = params;
 

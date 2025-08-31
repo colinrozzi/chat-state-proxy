@@ -2,6 +2,746 @@
 // Options used:
 //   * runtime_path: "wit_bindgen_rt"
 //   * additional derives ["serde::Serialize", "serde::Deserialize"]
+//   * generate_unused_types
+#[rustfmt::skip]
+#[allow(dead_code, clippy::all)]
+pub mod colinrozzi {
+    pub mod genai_types {
+        #[allow(dead_code, async_fn_in_trait, unused_imports, clippy::all)]
+        pub mod types {
+            #[used]
+            #[doc(hidden)]
+            static __FORCE_SECTION_REF: fn() = super::super::super::__link_custom_section_describing_imports;
+            use super::super::super::_rt;
+            pub type Tool = super::super::super::colinrozzi::mcp_protocol::types::Tool;
+            pub type JsonData = super::super::super::colinrozzi::mcp_protocol::types::JsonData;
+            #[derive(Clone, Copy, serde::Deserialize, serde::Serialize)]
+            pub enum MessageRole {
+                User,
+                Assistant,
+                System,
+            }
+            impl ::core::fmt::Debug for MessageRole {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    match self {
+                        MessageRole::User => f.debug_tuple("MessageRole::User").finish(),
+                        MessageRole::Assistant => {
+                            f.debug_tuple("MessageRole::Assistant").finish()
+                        }
+                        MessageRole::System => {
+                            f.debug_tuple("MessageRole::System").finish()
+                        }
+                    }
+                }
+            }
+            #[derive(Clone, serde::Deserialize, serde::Serialize)]
+            pub struct ToolUse {
+                pub id: _rt::String,
+                pub name: _rt::String,
+                pub input: JsonData,
+            }
+            impl ::core::fmt::Debug for ToolUse {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    f.debug_struct("ToolUse")
+                        .field("id", &self.id)
+                        .field("name", &self.name)
+                        .field("input", &self.input)
+                        .finish()
+                }
+            }
+            #[derive(Clone, serde::Deserialize, serde::Serialize)]
+            pub struct ToolResult {
+                pub tool_use_id: _rt::String,
+                pub content: JsonData,
+                pub is_error: bool,
+            }
+            impl ::core::fmt::Debug for ToolResult {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    f.debug_struct("ToolResult")
+                        .field("tool-use-id", &self.tool_use_id)
+                        .field("content", &self.content)
+                        .field("is-error", &self.is_error)
+                        .finish()
+                }
+            }
+            #[derive(Clone, serde::Deserialize, serde::Serialize)]
+            pub enum MessageContent {
+                Text(_rt::String),
+                ToolUse(ToolUse),
+                ToolResult(ToolResult),
+            }
+            impl ::core::fmt::Debug for MessageContent {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    match self {
+                        MessageContent::Text(e) => {
+                            f.debug_tuple("MessageContent::Text").field(e).finish()
+                        }
+                        MessageContent::ToolUse(e) => {
+                            f.debug_tuple("MessageContent::ToolUse").field(e).finish()
+                        }
+                        MessageContent::ToolResult(e) => {
+                            f.debug_tuple("MessageContent::ToolResult").field(e).finish()
+                        }
+                    }
+                }
+            }
+            #[derive(Clone, serde::Deserialize, serde::Serialize)]
+            pub struct Message {
+                pub role: MessageRole,
+                pub content: _rt::Vec<MessageContent>,
+            }
+            impl ::core::fmt::Debug for Message {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    f.debug_struct("Message")
+                        .field("role", &self.role)
+                        .field("content", &self.content)
+                        .finish()
+                }
+            }
+            #[derive(Clone, serde::Deserialize, serde::Serialize)]
+            pub enum ToolChoice {
+                Auto,
+                Any,
+                None,
+                Specific(_rt::String),
+            }
+            impl ::core::fmt::Debug for ToolChoice {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    match self {
+                        ToolChoice::Auto => f.debug_tuple("ToolChoice::Auto").finish(),
+                        ToolChoice::Any => f.debug_tuple("ToolChoice::Any").finish(),
+                        ToolChoice::None => f.debug_tuple("ToolChoice::None").finish(),
+                        ToolChoice::Specific(e) => {
+                            f.debug_tuple("ToolChoice::Specific").field(e).finish()
+                        }
+                    }
+                }
+            }
+            #[derive(Clone, serde::Deserialize, serde::Serialize)]
+            pub struct CompletionRequest {
+                pub model: _rt::String,
+                pub messages: _rt::Vec<Message>,
+                pub max_tokens: u32,
+                pub temperature: Option<f32>,
+                pub system: Option<_rt::String>,
+                pub tools: Option<_rt::Vec<Tool>>,
+                pub tool_choice: Option<ToolChoice>,
+                pub disable_parallel_tool_use: Option<bool>,
+            }
+            impl ::core::fmt::Debug for CompletionRequest {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    f.debug_struct("CompletionRequest")
+                        .field("model", &self.model)
+                        .field("messages", &self.messages)
+                        .field("max-tokens", &self.max_tokens)
+                        .field("temperature", &self.temperature)
+                        .field("system", &self.system)
+                        .field("tools", &self.tools)
+                        .field("tool-choice", &self.tool_choice)
+                        .field(
+                            "disable-parallel-tool-use",
+                            &self.disable_parallel_tool_use,
+                        )
+                        .finish()
+                }
+            }
+            #[derive(Clone, serde::Deserialize, serde::Serialize)]
+            pub enum StopReason {
+                EndTurn,
+                MaxTokens,
+                StopSequence,
+                ToolUse,
+                Other(_rt::String),
+            }
+            impl ::core::fmt::Debug for StopReason {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    match self {
+                        StopReason::EndTurn => {
+                            f.debug_tuple("StopReason::EndTurn").finish()
+                        }
+                        StopReason::MaxTokens => {
+                            f.debug_tuple("StopReason::MaxTokens").finish()
+                        }
+                        StopReason::StopSequence => {
+                            f.debug_tuple("StopReason::StopSequence").finish()
+                        }
+                        StopReason::ToolUse => {
+                            f.debug_tuple("StopReason::ToolUse").finish()
+                        }
+                        StopReason::Other(e) => {
+                            f.debug_tuple("StopReason::Other").field(e).finish()
+                        }
+                    }
+                }
+            }
+            #[repr(C)]
+            #[derive(Clone, Copy, serde::Deserialize, serde::Serialize)]
+            pub struct Usage {
+                pub input_tokens: u32,
+                pub output_tokens: u32,
+            }
+            impl ::core::fmt::Debug for Usage {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    f.debug_struct("Usage")
+                        .field("input-tokens", &self.input_tokens)
+                        .field("output-tokens", &self.output_tokens)
+                        .finish()
+                }
+            }
+            #[derive(Clone, serde::Deserialize, serde::Serialize)]
+            pub struct CompletionResponse {
+                pub content: _rt::Vec<MessageContent>,
+                pub id: _rt::String,
+                pub model: _rt::String,
+                pub role: MessageRole,
+                pub stop_reason: StopReason,
+                pub usage: Usage,
+            }
+            impl ::core::fmt::Debug for CompletionResponse {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    f.debug_struct("CompletionResponse")
+                        .field("content", &self.content)
+                        .field("id", &self.id)
+                        .field("model", &self.model)
+                        .field("role", &self.role)
+                        .field("stop-reason", &self.stop_reason)
+                        .field("usage", &self.usage)
+                        .finish()
+                }
+            }
+            #[repr(C)]
+            #[derive(Clone, Copy, serde::Deserialize, serde::Serialize)]
+            pub struct ModelPricing {
+                pub input_price: f64,
+                pub output_price: f64,
+            }
+            impl ::core::fmt::Debug for ModelPricing {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    f.debug_struct("ModelPricing")
+                        .field("input-price", &self.input_price)
+                        .field("output-price", &self.output_price)
+                        .finish()
+                }
+            }
+            #[derive(Clone, serde::Deserialize, serde::Serialize)]
+            pub struct ModelInfo {
+                pub id: _rt::String,
+                pub display_name: _rt::String,
+                pub max_tokens: u32,
+                pub provider: _rt::String,
+                pub pricing: Option<ModelPricing>,
+            }
+            impl ::core::fmt::Debug for ModelInfo {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    f.debug_struct("ModelInfo")
+                        .field("id", &self.id)
+                        .field("display-name", &self.display_name)
+                        .field("max-tokens", &self.max_tokens)
+                        .field("provider", &self.provider)
+                        .field("pricing", &self.pricing)
+                        .finish()
+                }
+            }
+            #[derive(Clone, serde::Deserialize, serde::Serialize)]
+            pub enum ProxyRequest {
+                ListModels,
+                GenerateCompletion(CompletionRequest),
+            }
+            impl ::core::fmt::Debug for ProxyRequest {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    match self {
+                        ProxyRequest::ListModels => {
+                            f.debug_tuple("ProxyRequest::ListModels").finish()
+                        }
+                        ProxyRequest::GenerateCompletion(e) => {
+                            f.debug_tuple("ProxyRequest::GenerateCompletion")
+                                .field(e)
+                                .finish()
+                        }
+                    }
+                }
+            }
+            #[derive(Clone, serde::Deserialize, serde::Serialize)]
+            pub enum ProxyResponse {
+                ListModels(_rt::Vec<ModelInfo>),
+                Completion(CompletionResponse),
+                Error(_rt::String),
+            }
+            impl ::core::fmt::Debug for ProxyResponse {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    match self {
+                        ProxyResponse::ListModels(e) => {
+                            f.debug_tuple("ProxyResponse::ListModels").field(e).finish()
+                        }
+                        ProxyResponse::Completion(e) => {
+                            f.debug_tuple("ProxyResponse::Completion").field(e).finish()
+                        }
+                        ProxyResponse::Error(e) => {
+                            f.debug_tuple("ProxyResponse::Error").field(e).finish()
+                        }
+                    }
+                }
+            }
+        }
+    }
+    pub mod mcp_protocol {
+        #[allow(dead_code, async_fn_in_trait, unused_imports, clippy::all)]
+        pub mod types {
+            #[used]
+            #[doc(hidden)]
+            static __FORCE_SECTION_REF: fn() = super::super::super::__link_custom_section_describing_imports;
+            use super::super::super::_rt;
+            pub type JsonData = _rt::Vec<u8>;
+            pub type ProgressToken = _rt::String;
+            pub type Cursor = _rt::String;
+            pub type RequestId = _rt::String;
+            #[derive(Clone, serde::Deserialize, serde::Serialize)]
+            pub struct BaseMetadata {
+                pub name: _rt::String,
+                pub description: Option<_rt::String>,
+                pub meta: Option<JsonData>,
+            }
+            impl ::core::fmt::Debug for BaseMetadata {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    f.debug_struct("BaseMetadata")
+                        .field("name", &self.name)
+                        .field("description", &self.description)
+                        .field("meta", &self.meta)
+                        .finish()
+                }
+            }
+            #[derive(Clone, serde::Deserialize, serde::Serialize)]
+            pub struct JsonrpcRequest {
+                pub jsonrpc: _rt::String,
+                pub method: _rt::String,
+                pub params: Option<JsonData>,
+                pub id: RequestId,
+            }
+            impl ::core::fmt::Debug for JsonrpcRequest {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    f.debug_struct("JsonrpcRequest")
+                        .field("jsonrpc", &self.jsonrpc)
+                        .field("method", &self.method)
+                        .field("params", &self.params)
+                        .field("id", &self.id)
+                        .finish()
+                }
+            }
+            #[derive(Clone, serde::Deserialize, serde::Serialize)]
+            pub struct JsonrpcResponse {
+                pub jsonrpc: _rt::String,
+                pub id: RequestId,
+                pub result: JsonData,
+            }
+            impl ::core::fmt::Debug for JsonrpcResponse {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    f.debug_struct("JsonrpcResponse")
+                        .field("jsonrpc", &self.jsonrpc)
+                        .field("id", &self.id)
+                        .field("result", &self.result)
+                        .finish()
+                }
+            }
+            #[derive(Clone, serde::Deserialize, serde::Serialize)]
+            pub struct JsonrpcNotification {
+                pub jsonrpc: _rt::String,
+                pub method: _rt::String,
+                pub params: Option<JsonData>,
+            }
+            impl ::core::fmt::Debug for JsonrpcNotification {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    f.debug_struct("JsonrpcNotification")
+                        .field("jsonrpc", &self.jsonrpc)
+                        .field("method", &self.method)
+                        .field("params", &self.params)
+                        .finish()
+                }
+            }
+            #[derive(Clone, serde::Deserialize, serde::Serialize)]
+            pub struct ErrorObject {
+                pub code: i32,
+                pub message: _rt::String,
+                pub data: Option<JsonData>,
+            }
+            impl ::core::fmt::Debug for ErrorObject {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    f.debug_struct("ErrorObject")
+                        .field("code", &self.code)
+                        .field("message", &self.message)
+                        .field("data", &self.data)
+                        .finish()
+                }
+            }
+            #[derive(Clone, serde::Deserialize, serde::Serialize)]
+            pub struct JsonrpcError {
+                pub jsonrpc: _rt::String,
+                pub id: RequestId,
+                pub error: ErrorObject,
+            }
+            impl ::core::fmt::Debug for JsonrpcError {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    f.debug_struct("JsonrpcError")
+                        .field("jsonrpc", &self.jsonrpc)
+                        .field("id", &self.id)
+                        .field("error", &self.error)
+                        .finish()
+                }
+            }
+            #[derive(Clone, serde::Deserialize, serde::Serialize)]
+            pub struct TextContent {
+                pub type_: _rt::String,
+                pub text: _rt::String,
+                pub annotations: Option<JsonData>,
+                pub meta: Option<JsonData>,
+            }
+            impl ::core::fmt::Debug for TextContent {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    f.debug_struct("TextContent")
+                        .field("type", &self.type_)
+                        .field("text", &self.text)
+                        .field("annotations", &self.annotations)
+                        .field("meta", &self.meta)
+                        .finish()
+                }
+            }
+            #[derive(Clone, serde::Deserialize, serde::Serialize)]
+            pub struct ImageContent {
+                pub type_: _rt::String,
+                pub data: _rt::String,
+                pub mime_type: Option<_rt::String>,
+                pub annotations: Option<JsonData>,
+                pub meta: Option<JsonData>,
+            }
+            impl ::core::fmt::Debug for ImageContent {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    f.debug_struct("ImageContent")
+                        .field("type", &self.type_)
+                        .field("data", &self.data)
+                        .field("mime-type", &self.mime_type)
+                        .field("annotations", &self.annotations)
+                        .field("meta", &self.meta)
+                        .finish()
+                }
+            }
+            #[derive(Clone, serde::Deserialize, serde::Serialize)]
+            pub struct AudioContent {
+                pub type_: _rt::String,
+                pub data: _rt::String,
+                pub mime_type: Option<_rt::String>,
+                pub annotations: Option<JsonData>,
+                pub meta: Option<JsonData>,
+            }
+            impl ::core::fmt::Debug for AudioContent {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    f.debug_struct("AudioContent")
+                        .field("type", &self.type_)
+                        .field("data", &self.data)
+                        .field("mime-type", &self.mime_type)
+                        .field("annotations", &self.annotations)
+                        .field("meta", &self.meta)
+                        .finish()
+                }
+            }
+            #[derive(Clone, serde::Deserialize, serde::Serialize)]
+            pub struct ResourceContent {
+                pub uri: _rt::String,
+                pub mime_type: Option<_rt::String>,
+                pub size: Option<u64>,
+                pub annotations: Option<JsonData>,
+                pub meta: Option<JsonData>,
+            }
+            impl ::core::fmt::Debug for ResourceContent {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    f.debug_struct("ResourceContent")
+                        .field("uri", &self.uri)
+                        .field("mime-type", &self.mime_type)
+                        .field("size", &self.size)
+                        .field("annotations", &self.annotations)
+                        .field("meta", &self.meta)
+                        .finish()
+                }
+            }
+            #[derive(Clone, serde::Deserialize, serde::Serialize)]
+            pub struct Tool {
+                pub name: _rt::String,
+                pub description: Option<_rt::String>,
+                pub input_schema: JsonData,
+                pub output_schema: Option<JsonData>,
+                pub annotations: Option<JsonData>,
+                pub meta: Option<JsonData>,
+            }
+            impl ::core::fmt::Debug for Tool {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    f.debug_struct("Tool")
+                        .field("name", &self.name)
+                        .field("description", &self.description)
+                        .field("input-schema", &self.input_schema)
+                        .field("output-schema", &self.output_schema)
+                        .field("annotations", &self.annotations)
+                        .field("meta", &self.meta)
+                        .finish()
+                }
+            }
+            #[derive(Clone, serde::Deserialize, serde::Serialize)]
+            pub struct ToolCallParams {
+                pub name: _rt::String,
+                pub arguments: JsonData,
+            }
+            impl ::core::fmt::Debug for ToolCallParams {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    f.debug_struct("ToolCallParams")
+                        .field("name", &self.name)
+                        .field("arguments", &self.arguments)
+                        .finish()
+                }
+            }
+            #[derive(Clone, serde::Deserialize, serde::Serialize)]
+            pub struct McpResource {
+                pub name: _rt::String,
+                pub description: Option<_rt::String>,
+                pub uri: _rt::String,
+                pub mime_type: Option<_rt::String>,
+                pub annotations: Option<JsonData>,
+                pub meta: Option<JsonData>,
+            }
+            impl ::core::fmt::Debug for McpResource {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    f.debug_struct("McpResource")
+                        .field("name", &self.name)
+                        .field("description", &self.description)
+                        .field("uri", &self.uri)
+                        .field("mime-type", &self.mime_type)
+                        .field("annotations", &self.annotations)
+                        .field("meta", &self.meta)
+                        .finish()
+                }
+            }
+            #[derive(Clone, serde::Deserialize, serde::Serialize)]
+            pub enum ContentItem {
+                Text(Option<TextContent>),
+                Image(Option<ImageContent>),
+                Audio(Option<AudioContent>),
+                Resource(Option<_rt::String>),
+                EmbeddedResource(Option<McpResource>),
+            }
+            impl ::core::fmt::Debug for ContentItem {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    match self {
+                        ContentItem::Text(e) => {
+                            f.debug_tuple("ContentItem::Text").field(e).finish()
+                        }
+                        ContentItem::Image(e) => {
+                            f.debug_tuple("ContentItem::Image").field(e).finish()
+                        }
+                        ContentItem::Audio(e) => {
+                            f.debug_tuple("ContentItem::Audio").field(e).finish()
+                        }
+                        ContentItem::Resource(e) => {
+                            f.debug_tuple("ContentItem::Resource").field(e).finish()
+                        }
+                        ContentItem::EmbeddedResource(e) => {
+                            f.debug_tuple("ContentItem::EmbeddedResource")
+                                .field(e)
+                                .finish()
+                        }
+                    }
+                }
+            }
+            #[derive(Clone, serde::Deserialize, serde::Serialize)]
+            pub struct ToolCallResult {
+                pub content: _rt::Vec<ContentItem>,
+                pub structured_content: Option<JsonData>,
+                pub is_error: Option<bool>,
+                pub meta: Option<JsonData>,
+            }
+            impl ::core::fmt::Debug for ToolCallResult {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    f.debug_struct("ToolCallResult")
+                        .field("content", &self.content)
+                        .field("structured-content", &self.structured_content)
+                        .field("is-error", &self.is_error)
+                        .field("meta", &self.meta)
+                        .finish()
+                }
+            }
+            #[derive(Clone, serde::Deserialize, serde::Serialize)]
+            pub struct McpResourceContents {
+                pub uri: _rt::String,
+                pub mime_type: Option<_rt::String>,
+                pub content: ContentItem,
+                pub meta: Option<JsonData>,
+            }
+            impl ::core::fmt::Debug for McpResourceContents {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    f.debug_struct("McpResourceContents")
+                        .field("uri", &self.uri)
+                        .field("mime-type", &self.mime_type)
+                        .field("content", &self.content)
+                        .field("meta", &self.meta)
+                        .finish()
+                }
+            }
+            #[derive(Clone, serde::Deserialize, serde::Serialize)]
+            pub struct PaginatedResult {
+                pub next_cursor: Option<Cursor>,
+                pub meta: Option<JsonData>,
+            }
+            impl ::core::fmt::Debug for PaginatedResult {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    f.debug_struct("PaginatedResult")
+                        .field("next-cursor", &self.next_cursor)
+                        .field("meta", &self.meta)
+                        .finish()
+                }
+            }
+            #[derive(Clone, serde::Deserialize, serde::Serialize)]
+            pub struct ListToolsResult {
+                pub tools: _rt::Vec<Tool>,
+                pub next_cursor: Option<Cursor>,
+                pub meta: Option<JsonData>,
+            }
+            impl ::core::fmt::Debug for ListToolsResult {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    f.debug_struct("ListToolsResult")
+                        .field("tools", &self.tools)
+                        .field("next-cursor", &self.next_cursor)
+                        .field("meta", &self.meta)
+                        .finish()
+                }
+            }
+            #[derive(Clone, serde::Deserialize, serde::Serialize)]
+            pub struct ListResourcesResult {
+                pub resources: _rt::Vec<McpResource>,
+                pub next_cursor: Option<Cursor>,
+                pub meta: Option<JsonData>,
+            }
+            impl ::core::fmt::Debug for ListResourcesResult {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    f.debug_struct("ListResourcesResult")
+                        .field("resources", &self.resources)
+                        .field("next-cursor", &self.next_cursor)
+                        .field("meta", &self.meta)
+                        .finish()
+                }
+            }
+            #[derive(Clone, serde::Deserialize, serde::Serialize)]
+            pub struct PaginatedRequest {
+                pub cursor: Option<Cursor>,
+                pub meta: Option<JsonData>,
+            }
+            impl ::core::fmt::Debug for PaginatedRequest {
+                fn fmt(
+                    &self,
+                    f: &mut ::core::fmt::Formatter<'_>,
+                ) -> ::core::fmt::Result {
+                    f.debug_struct("PaginatedRequest")
+                        .field("cursor", &self.cursor)
+                        .field("meta", &self.meta)
+                        .finish()
+                }
+            }
+        }
+    }
+}
 #[rustfmt::skip]
 #[allow(dead_code, clippy::all)]
 pub mod theater {
@@ -314,6 +1054,7 @@ pub mod theater {
             static __FORCE_SECTION_REF: fn() = super::super::super::__link_custom_section_describing_imports;
             use super::super::super::_rt;
             pub type Chain = super::super::super::theater::simple::types::Chain;
+            pub type ActorId = super::super::super::theater::simple::types::ActorId;
             #[allow(unused_unsafe, clippy::all)]
             /// Logs a message to the actor's log stream.
             ///
@@ -2458,6 +3199,7 @@ pub mod exports {
                 #[doc(hidden)]
                 static __FORCE_SECTION_REF: fn() = super::super::super::super::__link_custom_section_describing_imports;
                 use super::super::super::super::_rt;
+                pub type Event = super::super::super::super::theater::simple::types::Event;
                 pub type ChannelId = super::super::super::super::theater::simple::types::ChannelId;
                 pub type ChannelAccept = super::super::super::super::theater::simple::types::ChannelAccept;
                 #[doc(hidden)]
@@ -3812,8 +4554,8 @@ pub mod exports {
 #[rustfmt::skip]
 mod _rt {
     #![allow(dead_code, clippy::all)]
-    pub use alloc_crate::string::String;
     pub use alloc_crate::vec::Vec;
+    pub use alloc_crate::string::String;
     pub unsafe fn string_lift(bytes: Vec<u8>) -> String {
         if cfg!(debug_assertions) {
             String::from_utf8(bytes).unwrap()
@@ -3885,9 +4627,56 @@ pub(crate) use __export_default_impl as export;
 )]
 #[doc(hidden)]
 #[allow(clippy::octal_escapes)]
-pub static __WIT_BINDGEN_COMPONENT_TYPE: [u8; 2298] = *b"\
-\0asm\x0d\0\x01\0\0\x19\x16wit-component-encoding\x04\0\x07\xfc\x10\x01A\x02\x01\
-A\x15\x01B\x16\x01s\x04\0\x08actor-id\x03\0\0\x01s\x04\0\x0achannel-id\x03\0\x02\
+pub static __WIT_BINDGEN_COMPONENT_TYPE: [u8; 4536] = *b"\
+\0asm\x0d\0\x01\0\0\x19\x16wit-component-encoding\x04\0\x07\xba\"\x01A\x02\x01A\x1b\
+\x01B<\x01p}\x04\0\x09json-data\x03\0\0\x01s\x04\0\x0eprogress-token\x03\0\x02\x01\
+s\x04\0\x06cursor\x03\0\x04\x01s\x04\0\x0arequest-id\x03\0\x06\x01ks\x01k\x01\x01\
+r\x03\x04names\x0bdescription\x08\x04meta\x09\x04\0\x0dbase-metadata\x03\0\x0a\x01\
+r\x04\x07jsonrpcs\x06methods\x06params\x09\x02id\x07\x04\0\x0fjsonrpc-request\x03\
+\0\x0c\x01r\x03\x07jsonrpcs\x02id\x07\x06result\x01\x04\0\x10jsonrpc-response\x03\
+\0\x0e\x01r\x03\x07jsonrpcs\x06methods\x06params\x09\x04\0\x14jsonrpc-notificati\
+on\x03\0\x10\x01r\x03\x04codez\x07messages\x04data\x09\x04\0\x0cerror-object\x03\
+\0\x12\x01r\x03\x07jsonrpcs\x02id\x07\x05error\x13\x04\0\x0djsonrpc-error\x03\0\x14\
+\x01r\x04\x04types\x04texts\x0bannotations\x09\x04meta\x09\x04\0\x0ctext-content\
+\x03\0\x16\x01r\x05\x04types\x04datas\x09mime-type\x08\x0bannotations\x09\x04met\
+a\x09\x04\0\x0dimage-content\x03\0\x18\x01r\x05\x04types\x04datas\x09mime-type\x08\
+\x0bannotations\x09\x04meta\x09\x04\0\x0daudio-content\x03\0\x1a\x01kw\x01r\x05\x03\
+uris\x09mime-type\x08\x04size\x1c\x0bannotations\x09\x04meta\x09\x04\0\x10resour\
+ce-content\x03\0\x1d\x01r\x06\x04names\x0bdescription\x08\x0cinput-schema\x01\x0d\
+output-schema\x09\x0bannotations\x09\x04meta\x09\x04\0\x04tool\x03\0\x1f\x01r\x02\
+\x04names\x09arguments\x01\x04\0\x10tool-call-params\x03\0!\x01r\x06\x04names\x0b\
+description\x08\x03uris\x09mime-type\x08\x0bannotations\x09\x04meta\x09\x04\0\x0c\
+mcp-resource\x03\0#\x01k\x17\x01k\x19\x01k\x1b\x01k$\x01q\x05\x04text\x01%\0\x05\
+image\x01&\0\x05audio\x01'\0\x08resource\x01\x08\0\x11embedded-resource\x01(\0\x04\
+\0\x0ccontent-item\x03\0)\x01p*\x01k\x7f\x01r\x04\x07content+\x12structured-cont\
+ent\x09\x08is-error,\x04meta\x09\x04\0\x10tool-call-result\x03\0-\x01r\x04\x03ur\
+is\x09mime-type\x08\x07content*\x04meta\x09\x04\0\x15mcp-resource-contents\x03\0\
+/\x01k\x05\x01r\x02\x0bnext-cursor1\x04meta\x09\x04\0\x10paginated-result\x03\02\
+\x01p\x20\x01r\x03\x05tools4\x0bnext-cursor1\x04meta\x09\x04\0\x11list-tools-res\
+ult\x03\05\x01p$\x01r\x03\x09resources7\x0bnext-cursor1\x04meta\x09\x04\0\x15lis\
+t-resources-result\x03\08\x01r\x02\x06cursor1\x04meta\x09\x04\0\x11paginated-req\
+uest\x03\0:\x03\0\x1dcolinrozzi:mcp-protocol/types\x05\0\x02\x03\0\0\x04tool\x02\
+\x03\0\0\x09json-data\x01B*\x02\x03\x02\x01\x01\x04\0\x04tool\x03\0\0\x02\x03\x02\
+\x01\x02\x04\0\x09json-data\x03\0\x02\x01q\x03\x04user\0\0\x09assistant\0\0\x06s\
+ystem\0\0\x04\0\x0cmessage-role\x03\0\x04\x01r\x03\x02ids\x04names\x05input\x03\x04\
+\0\x08tool-use\x03\0\x06\x01r\x03\x0btool-use-ids\x07content\x03\x08is-error\x7f\
+\x04\0\x0btool-result\x03\0\x08\x01q\x03\x04text\x01s\0\x08tool-use\x01\x07\0\x0b\
+tool-result\x01\x09\0\x04\0\x0fmessage-content\x03\0\x0a\x01p\x0b\x01r\x02\x04ro\
+le\x05\x07content\x0c\x04\0\x07message\x03\0\x0d\x01q\x04\x04auto\0\0\x03any\0\0\
+\x04none\0\0\x08specific\x01s\0\x04\0\x0btool-choice\x03\0\x0f\x01p\x0e\x01kv\x01\
+ks\x01p\x01\x01k\x14\x01k\x10\x01k\x7f\x01r\x08\x05models\x08messages\x11\x0amax\
+-tokensy\x0btemperature\x12\x06system\x13\x05tools\x15\x0btool-choice\x16\x19dis\
+able-parallel-tool-use\x17\x04\0\x12completion-request\x03\0\x18\x01q\x05\x08end\
+-turn\0\0\x0amax-tokens\0\0\x0dstop-sequence\0\0\x08tool-use\0\0\x05other\x01s\0\
+\x04\0\x0bstop-reason\x03\0\x1a\x01r\x02\x0cinput-tokensy\x0doutput-tokensy\x04\0\
+\x05usage\x03\0\x1c\x01r\x06\x07content\x0c\x02ids\x05models\x04role\x05\x0bstop\
+-reason\x1b\x05usage\x1d\x04\0\x13completion-response\x03\0\x1e\x01r\x02\x0binpu\
+t-priceu\x0coutput-priceu\x04\0\x0dmodel-pricing\x03\0\x20\x01k!\x01r\x05\x02ids\
+\x0cdisplay-names\x0amax-tokensy\x08providers\x07pricing\"\x04\0\x0amodel-info\x03\
+\0#\x01q\x02\x0blist-models\0\0\x13generate-completion\x01\x19\0\x04\0\x0dproxy-\
+request\x03\0%\x01p$\x01q\x03\x0blist-models\x01'\0\x0acompletion\x01\x1f\0\x05e\
+rror\x01s\0\x04\0\x0eproxy-response\x03\0(\x03\0\x1ccolinrozzi:genai-types/types\
+\x05\x03\x01B\x16\x01s\x04\0\x08actor-id\x03\0\0\x01s\x04\0\x0achannel-id\x03\0\x02\
 \x01p}\x01k\x04\x01r\x02\x08accepted\x7f\x07message\x05\x04\0\x0echannel-accept\x03\
 \0\x06\x01kw\x01r\x03\x0aevent-types\x06parent\x08\x04data\x04\x04\0\x05event\x03\
 \0\x09\x01r\x02\x04hashw\x05event\x0a\x04\0\x0ameta-event\x03\0\x0b\x01p\x0c\x01\
@@ -3896,50 +4685,50 @@ r\x01\x06events\x0d\x04\0\x05chain\x03\0\x0e\x01r\x05\x04hash\x04\x0bparent-hash
 m\x09\x11operation-timeout\x0echannel-closed\x0dshutting-down\x12function-not-fo\
 und\x0dtype-mismatch\x08internal\x13serialization-error\x16update-component-erro\
 r\x06paused\x04\0\x0ewit-error-type\x03\0\x12\x01r\x02\x0aerror-type\x13\x04data\
-\x05\x04\0\x0fwit-actor-error\x03\0\x14\x03\0\x14theater:simple/types\x05\0\x02\x03\
-\0\0\x05chain\x02\x03\0\0\x08actor-id\x01B\x0d\x02\x03\x02\x01\x01\x04\0\x05chai\
-n\x03\0\0\x02\x03\x02\x01\x02\x04\0\x08actor-id\x03\0\x02\x01@\x01\x03msgs\x01\0\
-\x04\0\x03log\x01\x04\x01@\0\0\x01\x04\0\x09get-chain\x01\x05\x01p}\x01k\x06\x01\
-j\0\x01s\x01@\x01\x04data\x07\0\x08\x04\0\x08shutdown\x01\x09\x03\0\x16theater:s\
-imple/runtime\x05\x03\x02\x03\0\0\x0achannel-id\x01B\x19\x02\x03\x02\x01\x02\x04\
-\0\x08actor-id\x03\0\0\x02\x03\x02\x01\x04\x04\0\x0achannel-id\x03\0\x02\x01p}\x01\
-j\0\x01s\x01@\x02\x08actor-id\x01\x03msg\x04\0\x05\x04\0\x04send\x01\x06\x01j\x01\
-\x04\x01s\x01@\x02\x08actor-id\x01\x03msg\x04\0\x07\x04\0\x07request\x01\x08\x01\
-j\x01\x03\x01s\x01@\x02\x08actor-id\x01\x0binitial-msg\x04\0\x09\x04\0\x0copen-c\
-hannel\x01\x0a\x01@\x02\x0achannel-id\x03\x03msg\x04\0\x05\x04\0\x0fsend-on-chan\
-nel\x01\x0b\x01@\x01\x0achannel-id\x03\0\x05\x04\0\x0dclose-channel\x01\x0c\x01p\
-s\x01@\0\0\x0d\x04\0\x19list-outstanding-requests\x01\x0e\x01@\x02\x0arequest-id\
-s\x08response\x04\0\x05\x04\0\x12respond-to-request\x01\x0f\x01@\x01\x0arequest-\
-ids\0\x05\x04\0\x0ecancel-request\x01\x10\x03\0\"theater:simple/message-server-h\
-ost\x05\x05\x02\x03\0\0\x0bchain-event\x01B\x17\x02\x03\x02\x01\x06\x04\0\x0bcha\
-in-event\x03\0\0\x01p}\x01k\x02\x01j\x01s\x01s\x01@\x02\x08manifests\x0ainit-byt\
-es\x03\0\x04\x04\0\x05spawn\x01\x05\x01@\x02\x08manifests\x0ainit-state\x03\0\x04\
-\x04\0\x06resume\x01\x06\x01ps\x01@\0\0\x07\x04\0\x0dlist-children\x01\x08\x01j\0\
-\x01s\x01@\x01\x08child-ids\0\x09\x04\0\x0astop-child\x01\x0a\x04\0\x0drestart-c\
-hild\x01\x0a\x01j\x01\x03\x01s\x01@\x01\x08child-ids\0\x0b\x04\0\x0fget-child-st\
-ate\x01\x0c\x01p\x01\x01j\x01\x0d\x01s\x01@\x01\x08child-ids\0\x0e\x04\0\x10get-\
-child-events\x01\x0f\x03\0\x19theater:simple/supervisor\x05\x07\x01B\x07\x01p}\x01\
-k\0\x01o\x01s\x01o\x01\x01\x01j\x01\x03\x01s\x01@\x02\x05state\x01\x06params\x02\
-\0\x04\x04\0\x04init\x01\x05\x04\0\x14theater:simple/actor\x05\x08\x02\x03\0\0\x05\
-event\x02\x03\0\0\x0echannel-accept\x01B\x1d\x02\x03\x02\x01\x09\x04\0\x05event\x03\
-\0\0\x02\x03\x02\x01\x04\x04\0\x0achannel-id\x03\0\x02\x02\x03\x02\x01\x0a\x04\0\
-\x0echannel-accept\x03\0\x04\x01p}\x01k\x06\x01o\x01\x06\x01o\x01\x07\x01j\x01\x09\
-\x01s\x01@\x02\x05state\x07\x06params\x08\0\x0a\x04\0\x0bhandle-send\x01\x0b\x01\
-o\x02s\x06\x01o\x02\x07\x09\x01j\x01\x0d\x01s\x01@\x02\x05state\x07\x06params\x0c\
-\0\x0e\x04\0\x0ehandle-request\x01\x0f\x01o\x01\x05\x01o\x02\x07\x10\x01j\x01\x11\
-\x01s\x01@\x02\x05state\x07\x06params\x0c\0\x12\x04\0\x13handle-channel-open\x01\
-\x13\x01o\x02\x03\x06\x01@\x02\x05state\x07\x06params\x14\0\x0a\x04\0\x16handle-\
-channel-message\x01\x15\x01o\x01\x03\x01@\x02\x05state\x07\x06params\x16\0\x0a\x04\
-\0\x14handle-channel-close\x01\x17\x04\0$theater:simple/message-server-client\x05\
-\x0b\x02\x03\0\0\x0fwit-actor-error\x01B\x0f\x02\x03\x02\x01\x0c\x04\0\x0fwit-ac\
-tor-error\x03\0\0\x01p}\x01k\x02\x01o\x02s\x01\x01o\x01\x03\x01j\x01\x05\x01s\x01\
-@\x02\x05state\x03\x06params\x04\0\x06\x04\0\x12handle-child-error\x01\x07\x01o\x02\
-s\x03\x01@\x02\x05state\x03\x06params\x08\0\x06\x04\0\x11handle-child-exit\x01\x09\
-\x01o\x01s\x01@\x02\x05state\x03\x06params\x0a\0\x06\x04\0\x1ahandle-child-exter\
-nal-stop\x01\x0b\x04\0\"theater:simple/supervisor-handlers\x05\x0d\x04\0#colinro\
-zzi:chat-state-proxy/default\x04\0\x0b\x0d\x01\0\x07default\x03\0\0\0G\x09produc\
-ers\x01\x0cprocessed-by\x02\x0dwit-component\x070.227.1\x10wit-bindgen-rust\x060\
-.41.0";
+\x05\x04\0\x0fwit-actor-error\x03\0\x14\x03\0\x14theater:simple/types\x05\x04\x02\
+\x03\0\x02\x05chain\x02\x03\0\x02\x08actor-id\x01B\x0d\x02\x03\x02\x01\x05\x04\0\
+\x05chain\x03\0\0\x02\x03\x02\x01\x06\x04\0\x08actor-id\x03\0\x02\x01@\x01\x03ms\
+gs\x01\0\x04\0\x03log\x01\x04\x01@\0\0\x01\x04\0\x09get-chain\x01\x05\x01p}\x01k\
+\x06\x01j\0\x01s\x01@\x01\x04data\x07\0\x08\x04\0\x08shutdown\x01\x09\x03\0\x16t\
+heater:simple/runtime\x05\x07\x02\x03\0\x02\x0achannel-id\x01B\x19\x02\x03\x02\x01\
+\x06\x04\0\x08actor-id\x03\0\0\x02\x03\x02\x01\x08\x04\0\x0achannel-id\x03\0\x02\
+\x01p}\x01j\0\x01s\x01@\x02\x08actor-id\x01\x03msg\x04\0\x05\x04\0\x04send\x01\x06\
+\x01j\x01\x04\x01s\x01@\x02\x08actor-id\x01\x03msg\x04\0\x07\x04\0\x07request\x01\
+\x08\x01j\x01\x03\x01s\x01@\x02\x08actor-id\x01\x0binitial-msg\x04\0\x09\x04\0\x0c\
+open-channel\x01\x0a\x01@\x02\x0achannel-id\x03\x03msg\x04\0\x05\x04\0\x0fsend-o\
+n-channel\x01\x0b\x01@\x01\x0achannel-id\x03\0\x05\x04\0\x0dclose-channel\x01\x0c\
+\x01ps\x01@\0\0\x0d\x04\0\x19list-outstanding-requests\x01\x0e\x01@\x02\x0areque\
+st-ids\x08response\x04\0\x05\x04\0\x12respond-to-request\x01\x0f\x01@\x01\x0areq\
+uest-ids\0\x05\x04\0\x0ecancel-request\x01\x10\x03\0\"theater:simple/message-ser\
+ver-host\x05\x09\x02\x03\0\x02\x0bchain-event\x01B\x17\x02\x03\x02\x01\x0a\x04\0\
+\x0bchain-event\x03\0\0\x01p}\x01k\x02\x01j\x01s\x01s\x01@\x02\x08manifests\x0ai\
+nit-bytes\x03\0\x04\x04\0\x05spawn\x01\x05\x01@\x02\x08manifests\x0ainit-state\x03\
+\0\x04\x04\0\x06resume\x01\x06\x01ps\x01@\0\0\x07\x04\0\x0dlist-children\x01\x08\
+\x01j\0\x01s\x01@\x01\x08child-ids\0\x09\x04\0\x0astop-child\x01\x0a\x04\0\x0dre\
+start-child\x01\x0a\x01j\x01\x03\x01s\x01@\x01\x08child-ids\0\x0b\x04\0\x0fget-c\
+hild-state\x01\x0c\x01p\x01\x01j\x01\x0d\x01s\x01@\x01\x08child-ids\0\x0e\x04\0\x10\
+get-child-events\x01\x0f\x03\0\x19theater:simple/supervisor\x05\x0b\x01B\x07\x01\
+p}\x01k\0\x01o\x01s\x01o\x01\x01\x01j\x01\x03\x01s\x01@\x02\x05state\x01\x06para\
+ms\x02\0\x04\x04\0\x04init\x01\x05\x04\0\x14theater:simple/actor\x05\x0c\x02\x03\
+\0\x02\x05event\x02\x03\0\x02\x0echannel-accept\x01B\x1d\x02\x03\x02\x01\x0d\x04\
+\0\x05event\x03\0\0\x02\x03\x02\x01\x08\x04\0\x0achannel-id\x03\0\x02\x02\x03\x02\
+\x01\x0e\x04\0\x0echannel-accept\x03\0\x04\x01p}\x01k\x06\x01o\x01\x06\x01o\x01\x07\
+\x01j\x01\x09\x01s\x01@\x02\x05state\x07\x06params\x08\0\x0a\x04\0\x0bhandle-sen\
+d\x01\x0b\x01o\x02s\x06\x01o\x02\x07\x09\x01j\x01\x0d\x01s\x01@\x02\x05state\x07\
+\x06params\x0c\0\x0e\x04\0\x0ehandle-request\x01\x0f\x01o\x01\x05\x01o\x02\x07\x10\
+\x01j\x01\x11\x01s\x01@\x02\x05state\x07\x06params\x0c\0\x12\x04\0\x13handle-cha\
+nnel-open\x01\x13\x01o\x02\x03\x06\x01@\x02\x05state\x07\x06params\x14\0\x0a\x04\
+\0\x16handle-channel-message\x01\x15\x01o\x01\x03\x01@\x02\x05state\x07\x06param\
+s\x16\0\x0a\x04\0\x14handle-channel-close\x01\x17\x04\0$theater:simple/message-s\
+erver-client\x05\x0f\x02\x03\0\x02\x0fwit-actor-error\x01B\x0f\x02\x03\x02\x01\x10\
+\x04\0\x0fwit-actor-error\x03\0\0\x01p}\x01k\x02\x01o\x02s\x01\x01o\x01\x03\x01j\
+\x01\x05\x01s\x01@\x02\x05state\x03\x06params\x04\0\x06\x04\0\x12handle-child-er\
+ror\x01\x07\x01o\x02s\x03\x01@\x02\x05state\x03\x06params\x08\0\x06\x04\0\x11han\
+dle-child-exit\x01\x09\x01o\x01s\x01@\x02\x05state\x03\x06params\x0a\0\x06\x04\0\
+\x1ahandle-child-external-stop\x01\x0b\x04\0\"theater:simple/supervisor-handlers\
+\x05\x11\x04\0#colinrozzi:chat-state-proxy/default\x04\0\x0b\x0d\x01\0\x07defaul\
+t\x03\0\0\0G\x09producers\x01\x0cprocessed-by\x02\x0dwit-component\x070.227.1\x10\
+wit-bindgen-rust\x060.41.0";
 #[inline(never)]
 #[doc(hidden)]
 pub fn __link_custom_section_describing_imports() {
