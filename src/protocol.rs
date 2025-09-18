@@ -37,6 +37,8 @@ pub enum ChatStateRequest {
     AddMessage { message: Message },
     #[serde(rename = "generate_completion")]
     GenerateCompletion,
+    #[serde(rename = "get_history")]
+    GetHistory,
     #[serde(rename = "get_metadata")]
     GetMetadata,
 }
@@ -50,6 +52,9 @@ pub enum ChatStateResponse {
 
     #[serde(rename = "error")]
     Error { error: ErrorInfo },
+
+    #[serde(rename = "history")]
+    History { messages: Vec<Value> },
 
     #[serde(rename = "metadata")]
     Metadata {
