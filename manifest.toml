@@ -1,6 +1,7 @@
 name = "chat-state-proxy"
 version = "0.1.0"
 component = "/Users/colinrozzi/work/actor-registry/chat-state-proxy/./target/wasm32-unknown-unknown/release/chat_state_proxy.wasm"
+init_state = "/Users/colinrozzi/work/actor-registry/chat-state-proxy/initial-state.json"
 
 [[handler]]
 type = "message-server"
