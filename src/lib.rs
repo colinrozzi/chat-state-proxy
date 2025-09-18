@@ -25,6 +25,7 @@ enum ChatProxyRequest {
     AddMessage {
         message: Message,
     },
+    GetHistory,
 
     #[serde(rename = "get_metadata")]
     GetMetadata,
@@ -39,6 +40,9 @@ enum ChatProxyResponse {
     Success,
     Error {
         message: String,
+    },
+    History {
+        messages: Vec<Value>,
     },
 
     #[serde(rename = "metadata")]
@@ -336,6 +340,64 @@ impl MessageServerClient for Component {
                     }
                     Err(e) => {
                         log(&format!("Error forwarding message: {}", e));
+                        ChatProxyResponse::Error { message: e }
+                    }
+                }
+            }
+            ChatProxyRequest::GetHistory => {
+                match proxy_state.get_chat_state_actor_id() {
+                    Ok(chat_actor_id) => {
+                        log(&format!(
+                            "Requesting history from chat state actor: {}",
+                            chat_actor_id
+                        ));
+
+                        let history_request = protocol::ChatStateRequest::GetHistory;
+                        let history_request_bytes = to_vec(&history_request)
+                            .map_err(|e| format!("Failed to serialize history request: {}", e))?;
+
+                        match bindings::theater::simple::message_server_host::request(
+                            chat_actor_id,
+                            &history_request_bytes,
+                        ) {
+                            Ok(response_bytes) => {
+                                log("History request successful");
+
+                                // Deserialize the response
+                                match from_slice::<protocol::ChatStateResponse>(&response_bytes) {
+                                    Ok(protocol::ChatStateResponse::History { messages }) => {
+                                        log(&format!(
+                                            "Returning history with {} messages",
+                                            messages.len()
+                                        ));
+                                        ChatProxyResponse::History { messages }
+                                    }
+                                    Ok(_) => {
+                                        let error_msg = "Unexpected response type for history";
+                                        log(error_msg);
+                                        ChatProxyResponse::Error {
+                                            message: error_msg.to_string(),
+                                        }
+                                    }
+                                    Err(e) => {
+                                        let error_msg = format!(
+                                            "Failed to deserialize history response: {}",
+                                            e
+                                        );
+                                        log(&error_msg);
+                                        ChatProxyResponse::Error { message: error_msg }
+                                    }
+                                }
+                            }
+                            Err(e) => {
+                                let error_msg = format!("Failed to request history: {:?}", e);
+                                log(&error_msg);
+                                ChatProxyResponse::Error { message: error_msg }
+                            }
+                        }
+                    }
+                    Err(e) => {
+                        log(&format!("Error getting history: {}", e));
                         ChatProxyResponse::Error { message: e }
                     }
                 }
