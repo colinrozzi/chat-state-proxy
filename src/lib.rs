@@ -5,7 +5,7 @@ mod protocol;
 use bindings::exports::theater::simple::actor::Guest;
 use bindings::exports::theater::simple::message_server_client::Guest as MessageServerClient;
 use bindings::exports::theater::simple::supervisor_handlers::Guest as SupervisorHandlers;
-use bindings::theater::simple::message_server_host::send;
+use bindings::theater::simple::message_server_host::{request, send};
 use bindings::theater::simple::runtime::log;
 use bindings::theater::simple::supervisor::spawn;
 use bindings::theater::simple::types::{ChainEvent, ChannelAccept, WitActorError, WitErrorType};
@@ -20,7 +20,6 @@ struct Component;
 #[derive(Serialize, Deserialize, Debug)]
 #[serde(tag = "type")]
 enum ChatProxyRequest {
-    StartChat,
     GetChatStateActorId,
     AddMessage {
         message: Message,
@@ -196,19 +195,40 @@ impl SupervisorHandlers for Component {
     }
 }
 
-// Helper function for StartChat automation
-fn handle_start_chat(_proxy_state: &mut ChatProxyState) -> Result<ChatProxyResponse, String> {
-    log("Starting chat session...");
-    Ok(ChatProxyResponse::Success)
-}
-
 impl MessageServerClient for Component {
     fn handle_send(
         state: Option<Vec<u8>>,
-        _params: (Vec<u8>,),
+        params: (Vec<u8>,),
     ) -> Result<(Option<Vec<u8>>,), String> {
         log("Chat proxy handling send message");
-        // For now, just pass through
+
+        let request = params.0;
+
+        log(&format!(
+            "Send message data: {:?}",
+            String::from_utf8_lossy(&request)
+        ));
+
+        // Deserialize our state
+        let proxy_state: ChatProxyState = match state {
+            Some(ref state_bytes) => match from_slice(&state_bytes) {
+                Ok(state) => state,
+                Err(e) => {
+                    let error_msg = format!("Failed to deserialize proxy state: {}", e);
+                    log(&error_msg);
+                    return Err(error_msg);
+                }
+            },
+            None => {
+                let error_msg = "No state available";
+                log(error_msg);
+                return Err(error_msg.to_string());
+            }
+        };
+
+        send(proxy_state.get_chat_state_actor_id()?, &request)
+            .map_err(|e| format!("Failed to send message: {:?}", e))?;
+
         Ok((state,))
     }
 
@@ -251,7 +271,7 @@ impl MessageServerClient for Component {
         };
 
         // Parse the request
-        let request: ChatProxyRequest = match from_slice(&data) {
+        let req: ChatProxyRequest = match from_slice(&data) {
             Ok(req) => {
                 log(&format!("Parsed request: {:?}", req));
                 req
@@ -270,213 +290,49 @@ impl MessageServerClient for Component {
         };
 
         // Handle the request
-        let response = match request {
-            ChatProxyRequest::StartChat => match handle_start_chat(&mut proxy_state) {
-                Ok(response) => response,
+        let response = match req {
+            ChatProxyRequest::GetChatStateActorId => {
+                match proxy_state.get_chat_state_actor_id() {
+                    Ok(actor_id) => {
+                        log(&format!("Returning chat state actor ID: {}", actor_id));
+                        to_vec(&ChatProxyResponse::ChatStateActorId {
+                            actor_id: actor_id.clone(),
+                        })
+                        .map_err(|e| {
+                            format!("Failed to serialize chat state actor ID response: {}", e)
+                        })?
+                    }
+                    Err(e) => {
+                        log(&format!("Error getting chat state actor ID: {}", e));
+                        // in the case of a json error, return an Err that is a string to match the
+                        // request signature
+                        to_vec(&ChatProxyResponse::Error { message: e })
+                            .map_err(|e| format!("Failed to serialize error response: {}", e))?
+                    }
+                }
+            }
+            _ => match request(proxy_state.get_chat_state_actor_id()?, &data) {
+                Ok(resp_data) => {
+                    log(&format!(
+                        "Received response from chat state actor: {:?}",
+                        String::from_utf8_lossy(&resp_data)
+                    ));
+                    resp_data
+                }
                 Err(e) => {
-                    log(&format!("Error starting chat: {}", e));
-                    ChatProxyResponse::Error { message: e }
+                    let error_msg = format!("Failed to forward request: {:?}", e);
+                    log(&error_msg);
+                    to_vec(&ChatProxyResponse::Error { message: error_msg })
+                        .map_err(|e| format!("Failed to serialize error response: {}", e))?
                 }
             },
-            ChatProxyRequest::GetChatStateActorId => match proxy_state.get_chat_state_actor_id() {
-                Ok(actor_id) => {
-                    log(&format!("Returning chat state actor ID: {}", actor_id));
-                    ChatProxyResponse::ChatStateActorId {
-                        actor_id: actor_id.clone(),
-                    }
-                }
-                Err(e) => {
-                    log(&format!("Error getting chat state actor ID: {}", e));
-                    ChatProxyResponse::Error { message: e }
-                }
-            },
-            ChatProxyRequest::AddMessage { message } => {
-                match proxy_state.get_chat_state_actor_id() {
-                    Ok(chat_actor_id) => {
-                        log(&format!(
-                            "Forwarding message to chat state actor: {}",
-                            chat_actor_id
-                        ));
-
-                        let add_message = protocol::ChatStateRequest::AddMessage {
-                            message: message.clone(),
-                        };
-
-                        // Forward the message to the chat-state actor
-                        let message_bytes = to_vec(&add_message)
-                            .map_err(|e| format!("Failed to serialize message: {}", e))?;
-
-                        match send(chat_actor_id, &message_bytes) {
-                            Ok(_) => {
-                                log("Message forwarded successfully");
-
-                                // Request generation from chat-state actor
-                                let generation_request_message =
-                                    protocol::ChatStateRequest::GenerateCompletion;
-                                let generation_request_bytes = to_vec(&generation_request_message)
-                                    .map_err(|e| {
-                                        format!("Failed to serialize generation request: {}", e)
-                                    })?;
-
-                                match send(chat_actor_id, &generation_request_bytes) {
-                                    Ok(_) => {
-                                        log("Generation request sent successfully");
-                                        ChatProxyResponse::Success
-                                    }
-                                    Err(e) => {
-                                        let error_msg =
-                                            format!("Failed to send generation request: {:?}", e);
-                                        log(&error_msg);
-                                        ChatProxyResponse::Error { message: error_msg }
-                                    }
-                                }
-                            }
-                            Err(e) => {
-                                let error_msg = format!("Failed to forward message: {:?}", e);
-                                log(&error_msg);
-                                ChatProxyResponse::Error { message: error_msg }
-                            }
-                        }
-                    }
-                    Err(e) => {
-                        log(&format!("Error forwarding message: {}", e));
-                        ChatProxyResponse::Error { message: e }
-                    }
-                }
-            }
-            ChatProxyRequest::GetHistory => {
-                match proxy_state.get_chat_state_actor_id() {
-                    Ok(chat_actor_id) => {
-                        log(&format!(
-                            "Requesting history from chat state actor: {}",
-                            chat_actor_id
-                        ));
-
-                        let history_request = protocol::ChatStateRequest::GetHistory;
-                        let history_request_bytes = to_vec(&history_request)
-                            .map_err(|e| format!("Failed to serialize history request: {}", e))?;
-
-                        match bindings::theater::simple::message_server_host::request(
-                            chat_actor_id,
-                            &history_request_bytes,
-                        ) {
-                            Ok(response_bytes) => {
-                                log("History request successful");
-
-                                // Deserialize the response
-                                match from_slice::<protocol::ChatStateResponse>(&response_bytes) {
-                                    Ok(protocol::ChatStateResponse::History { messages }) => {
-                                        log(&format!(
-                                            "Returning history with {} messages",
-                                            messages.len()
-                                        ));
-                                        ChatProxyResponse::History { messages }
-                                    }
-                                    Ok(_) => {
-                                        let error_msg = "Unexpected response type for history";
-                                        log(error_msg);
-                                        ChatProxyResponse::Error {
-                                            message: error_msg.to_string(),
-                                        }
-                                    }
-                                    Err(e) => {
-                                        let error_msg = format!(
-                                            "Failed to deserialize history response: {}",
-                                            e
-                                        );
-                                        log(&error_msg);
-                                        ChatProxyResponse::Error { message: error_msg }
-                                    }
-                                }
-                            }
-                            Err(e) => {
-                                let error_msg = format!("Failed to request history: {:?}", e);
-                                log(&error_msg);
-                                ChatProxyResponse::Error { message: error_msg }
-                            }
-                        }
-                    }
-                    Err(e) => {
-                        log(&format!("Error getting history: {}", e));
-                        ChatProxyResponse::Error { message: e }
-                    }
-                }
-            }
-            ChatProxyRequest::GetMetadata => {
-                match proxy_state.get_chat_state_actor_id() {
-                    Ok(chat_actor_id) => {
-                        log(&format!(
-                            "Requesting metadata from chat state actor: {}",
-                            chat_actor_id
-                        ));
-
-                        let metadata_request = protocol::ChatStateRequest::GetMetadata;
-                        let metadata_request_bytes = to_vec(&metadata_request)
-                            .map_err(|e| format!("Failed to serialize metadata request: {}", e))?;
-
-                        match bindings::theater::simple::message_server_host::request(
-                            chat_actor_id,
-                            &metadata_request_bytes,
-                        ) {
-                            Ok(response_bytes) => {
-                                log("Metadata request successful");
-
-                                // Deserialize the response
-                                match from_slice::<protocol::ChatStateResponse>(&response_bytes) {
-                                    Ok(protocol::ChatStateResponse::Metadata {
-                                        conversation_id,
-                                        store_id,
-                                    }) => {
-                                        log(&format!(
-                                            "Returning metadata: conversation_id={}, store_id={}",
-                                            conversation_id, store_id
-                                        ));
-                                        ChatProxyResponse::Metadata {
-                                            conversation_id,
-                                            store_id,
-                                        }
-                                    }
-                                    Ok(_) => {
-                                        let error_msg = "Unexpected response type for metadata";
-                                        log(error_msg);
-                                        ChatProxyResponse::Error {
-                                            message: error_msg.to_string(),
-                                        }
-                                    }
-                                    Err(e) => {
-                                        let error_msg = format!(
-                                            "Failed to deserialize metadata response: {}",
-                                            e
-                                        );
-                                        log(&error_msg);
-                                        ChatProxyResponse::Error { message: error_msg }
-                                    }
-                                }
-                            }
-                            Err(e) => {
-                                let error_msg = format!("Failed to request metadata: {:?}", e);
-                                log(&error_msg);
-                                ChatProxyResponse::Error { message: error_msg }
-                            }
-                        }
-                    }
-                    Err(e) => {
-                        log(&format!("Error getting metadata: {}", e));
-                        ChatProxyResponse::Error { message: e }
-                    }
-                }
-            }
         };
-
-        // Serialize the response
-        let response_bytes =
-            to_vec(&response).map_err(|e| format!("Failed to serialize response: {}", e))?;
 
         // Keep the same state (no changes needed)
         let current_state_bytes = to_vec(&proxy_state)
             .map_err(|e| format!("Failed to serialize current state: {}", e))?;
 
-        Ok((Some(current_state_bytes), (Some(response_bytes),)))
+        Ok((Some(current_state_bytes), (Some(response),)))
     }
 
     fn handle_channel_open(
